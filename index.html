@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Herrscher Europas</title>
+<meta name="claude:search" content="Interaktiver Zeitstrahl und Karte der Herrscher Europas von 750 bis 1920, Start im Jahr 800. Man verschiebt das Jahr, tippt auf ein Reich und sieht, wer regierte und mit welchen anderen Herrschern er verwandt war, samt Stammbaum. Purpurne Karte mit goldenen Verbindungslinien. Auch: Geschichtsatlas, Stammbaum der Könige, Karl der Große, Otto der Große, Barbarossa, Wilhelm der Eroberer, Richard Löwenherz, Karl IV., Hundertjähriger Krieg, Jeanne d’Arc, Rosenkriege, Medici, Heinrich VIII., Elisabeth I., Karl V., Dreißigjähriger Krieg, Ludwig XIV., Peter der Große, Maria Theresia, Friedrich der Große, Katharina die Große, Napoleon, Queen Victoria, Bismarckzeit, Wilhelm II., Franz Joseph und Sisi, Erster Weltkrieg.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Wer herrschte in Europa im Jahr …? Karte, Stammbaum und Zeitstrahl der Herrscher von 750 bis 1920 mit ihren Verwandtschaften.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1d0915);--ink:light-dark(#2b1020,#f7e9f0);--soft:light-dark(#6d4c5f,#c9a9ba);--line:light-dark(#e3d3dc,#4a2438);
+--murex:light-dark(#5a1740,#3c0f2a);--on:#fff4f9;--onsoft:#e9c4d8;
+--land:light-dark(#8a3f6b,#612b4a);--rand:light-dark(#a05c84,#7a3d60);--grenze:light-dark(#d08db4,#b0688f);
+--gold:#ffc83d;--goldtx:light-dark(#7d5300,#ffc83d);--rot:#ff5a36;--rottx:light-dark(#c02c0c,#ff8263);
+--bar:light-dark(#ead9e3,#4a2438);--field:light-dark(#f8f0f5,#2b1020)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",Candara,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,#jahr{font-family:Alegreya,Georgia,serif;font-variant-numeric:lining-nums;line-height:1.05;margin:0;font-weight:600}
+h2{font-size:34px;text-wrap:balance}h3{font-size:22px}
+p{margin:0;max-width:66ch}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.band{padding:clamp(24px,3.5vw,48px) max(16px,calc((100vw - 1240px)/2))}
+.kopf{background:var(--murex);color:var(--on);padding-block:20px 0}
+.oben{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 32px}
+h1{font-size:clamp(30px,4.4vw,46px)}
+.regler{display:flex;align-items:center;gap:8px}
+.regler button{width:44px;height:44px;border:1px solid var(--onsoft);background:none;border-radius:4px;font-size:20px;line-height:1}
+.regler button:hover{background:var(--land)}
+#play{width:auto;padding:0 14px;font-size:17px;min-width:96px}
+#jahr{width:4.1ch;box-sizing:content-box;padding:0 4px;font-size:56px;text-align:center;background:none;border:0;border-bottom:2px solid var(--gold);color:var(--gold);appearance:textfield;-moz-appearance:textfield}
+#jahr::-webkit-inner-spin-button{display:none}
+#zug{width:100%;height:44px;margin:4px 0 0;accent-color:var(--gold);display:block}
+.marken{position:relative;height:40px;margin:-6px 8px 0}
+.marken button{position:absolute;top:0;translate:-50%;width:24px;height:40px;border:0;background:none;padding:0}
+.marken button::before{content:"";position:absolute;left:8px;top:4px;width:8px;height:8px;rotate:45deg;background:var(--onsoft)}
+.marken button[aria-pressed=true]::before{background:var(--gold);scale:1.5}
+.marken span{position:absolute;top:16px;font-size:14px;translate:-50%;color:var(--onsoft);pointer-events:none}
+.marken span:first-of-type{translate:0}
+#ereignis{min-height:1.5em;color:var(--on)}
+.buehne{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);background:var(--murex)}
+#karte{display:block;width:100%;height:clamp(360px,60vw,720px);max-height:100vh;color:var(--on);position:sticky;top:0;align-self:start}
+#karte .land{fill:var(--land);fill-rule:evenodd;stroke:var(--land);stroke-width:.7;vector-effect:non-scaling-stroke}
+#karte .kueste,#karte .grenze{fill:none;stroke:var(--rand);stroke-width:.7;stroke-linejoin:round;vector-effect:non-scaling-stroke}#karte .grenze{stroke:var(--grenze);stroke-width:1.3}
+#karte .stand{fill:var(--onsoft)}
+#karte .bogen{fill:none;stroke:var(--gold);stroke-width:2.5}
+#karte .fern{stroke-width:1.2;stroke-dasharray:3 5;opacity:.7}
+summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:500}details .liste{margin-top:0}
+#karte g[role=button]{cursor:pointer}
+#karte g[role=button]:focus{outline:none}#karte g[role=button]:focus-visible .hof{stroke:#fff;stroke-width:3}
+#karte .hof{fill:transparent}
+#karte circle.p{fill:#fff4f9;stroke:var(--murex);stroke-width:2}
+#karte .verw circle.p{fill:var(--gold)}#karte .wahl circle.p{fill:var(--rot);stroke:#fff}
+#karte .leer circle.p{fill:var(--murex);stroke:var(--onsoft)}#karte .aus{opacity:.25}
+#karte text{fill:#fff;font-size:14px;paint-order:stroke;stroke:var(--murex);stroke-width:4px;stroke-linejoin:round}
+#karte text .r{font-weight:700}#karte .verw text{fill:var(--gold)}
+#tafel{background:var(--bg);padding:24px clamp(16px,2.4vw,32px) 28px;display:grid;gap:18px;align-content:start}
+#tafel>div>p{margin-top:6px}
+.soft{color:var(--soft)}
+.unsicher{color:var(--rottx)}
+.auch{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.chip{min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:4px;background:var(--field);text-align:left;line-height:1.2;overflow-wrap:anywhere}
+.chip:hover,.nah:hover{border-color:var(--ink)}
+.chip small,.nah small{display:block;font-size:14px;color:var(--soft)}
+.chip.herr{border-color:var(--goldtx);border-width:2px}
+.chip.ich{background:var(--rot);border-color:var(--rot);color:#240a02;font-weight:700}.chip.ich small{color:#240a02;font-weight:400}
+.liste{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.nah{width:100%;min-height:44px;text-align:left;border:1px solid var(--line);border-radius:4px;background:var(--field);padding:8px 12px;line-height:1.3}
+.nah b{color:var(--goldtx)}
+.baum{display:grid;justify-items:center;gap:0;margin-top:20px}
+.reihe{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.gen{display:grid;gap:6px;justify-items:center}
+.gen>span{font-size:14px;color:var(--soft)}
+.ast{width:2px;height:22px;background:var(--goldtx)}
+.vgl{background:var(--field)}
+.wahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+label{display:grid;gap:4px;font-weight:500}
+select,input[type=search]{height:46px;width:100%;padding:0 10px;font-size:17px;border:1px solid var(--soft);border-radius:4px;background:var(--bg)}
+#ergebnis{display:grid;gap:14px}#ergebnis strong{font:600 28px/1.1 Alegreya,Georgia,serif}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.kette i{font-style:normal;font-size:15px;color:var(--soft)}
+.kopfzeile{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px}
+.kopfzeile label{width:min(100%,340px)}
+.scroll{overflow-x:auto;margin-top:18px}
+#gantt{min-width:10700px;position:relative;display:grid;gap:3px}
+.zeile{display:grid;grid-template-columns:172px minmax(0,1fr);align-items:stretch}
+.zeile>button{position:sticky;left:0;z-index:3;background:var(--bg);border:0;text-align:left;padding:4px 8px 4px 0;line-height:1.15;font-weight:500;min-height:36px}
+.zeile>button[aria-pressed=true]{color:var(--rottx);font-weight:700}
+.spur{position:relative;background:linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat}
+.balken{position:absolute;height:32px;top:2px;border:0;border-right:2px solid var(--bg);background:var(--bar);padding:0 6px;text-align:left;font-size:15px;white-space:nowrap;overflow:clip;border-radius:2px}
+.nm{position:sticky;left:178px}
+.balken:hover{filter:brightness(.92)}.balken.kurz{padding:0;font-size:0}
+.balken.vage{background-image:repeating-linear-gradient(135deg,transparent 0 6px,light-dark(#fff9,#0004) 6px 9px)}
+.balken.verw{background-color:var(--gold);color:#2b1020}.balken.wahl{background-color:var(--rot);color:#240a02;font-weight:700}
+.achse{position:relative;height:26px;font-size:14px;color:var(--soft)}.achse span{position:absolute;translate:-50%}
+.achse span:first-child{translate:0}.achse span:last-child{translate:-100%}
+#strich{position:absolute;top:24px;bottom:0;width:2px;background:var(--ink);pointer-events:none;z-index:2}
+.fuss{background:var(--murex);color:var(--on);display:grid;gap:14px}
+.fuss a{color:var(--gold)}
+#tafel a{color:var(--goldtx)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){.buehne{grid-template-columns:minmax(0,1fr)}#karte{position:static;height:auto;max-height:none;aspect-ratio:1/.95}}
+@media(max-width:600px){.wahlen{grid-template-columns:minmax(0,1fr)}.zeile{grid-template-columns:118px minmax(0,1fr)}.zeile>button{font-size:15px}.nm{left:124px}.marken span.klein,.marken span.mittel{display:none}.regler{width:100%}}
+</style>
+</head>
+<body>
+<header class="band kopf">
+  <div class="oben">
+    <h1>Wer herrschte in Europa im Jahr</h1>
+    <div class="regler">
+      <button id="minus" aria-label="Ein Jahr zurück">−</button>
+      <input id="jahr" type="number" min="750" max="1920" value="800" aria-label="Jahr nach Christus">
+      <button id="plus" aria-label="Ein Jahr vor">+</button>
+      <button id="play">Abspielen</button>
+    </div>
+  </div>
+  <input id="zug" type="range" min="750" max="1920" value="800" aria-label="Zeitstrahl von 750 bis 1920">
+  <div class="marken" id="marken"></div>
+  <p id="ereignis"></p>
+</header>
+<main>
+<section class="buehne" aria-label="Karte und Herrscher">
+  <svg id="karte" role="group" aria-label="Karte der Herrschaftssitze"></svg>
+  <div id="tafel"></div>
+</section>
+<section class="band">
+  <h2>Stammbaum</h2>
+  <p class="soft">Tippe auf eine Person, um von ihr aus weiterzugehen. Goldener Rand: regierte selbst.</p>
+  <div class="baum" id="baum"></div>
+</section>
+<section class="band vgl">
+  <h2>Wie waren diese beiden verwandt?</h2>
+  <div class="wahlen">
+    <label>Erste Person<select id="wer1"></select></label>
+    <label>Zweite Person<select id="wer2"></select></label>
+  </div>
+  <div id="ergebnis" aria-live="polite"></div>
+</section>
+<section class="band">
+  <div class="kopfzeile">
+    <div><h2>Alle Reiche von 750 bis 1920</h2><p class="soft">Schraffiert: Regierungsjahre unsicher. Lücken: kein Name im Datensatz.</p></div>
+    <label>Reich, Herrscher oder heutiges Land<input id="suche" type="search" placeholder="z. B. Spanien" autocomplete="off"></label>
+  </div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Zeitstrahl aller Reiche"><div id="gantt"></div></div>
+</section>
+</main>
+<footer class="band fuss">
+  <h2>Was gesichert ist und was nicht</h2>
+  <p>„Länder“ im heutigen Sinn gab es um 800 noch nicht, auch die meisten Königreiche bis 1920 hatten keine festen Grenzen. Die Punkte zeigen einen wichtigen Ort jedes Reichs, die Linien ungefähre Grenzen der Zeit. Viele Könige zogen umher und hatten keine feste Hauptstadt.</p>
+  <p>Personen mit Quellenlink wurden mit der verlinkten Wikipedia-Seite abgeglichen. Die Regierungsjahre ab 850 wurden größtenteils mit englischen Wikipedia-Listen verglichen. Ungeprüft sind Benevent, die Bretagne vor 1000, die Päpste ab 1048 sowie ab 1000 Frankreich, Italien, Toskana, Apulien, Schwaben, Brandenburg, Munster, Sevilla mit Al-Andalus und die Abodriten, ab 1200 außerdem Mailand, das Lateinische Kaiserreich, Mecklenburg, Litauen vor 1316 und Polen vor 1295, ab 1400 Granada, Moldau, Walachei, Bosnien und Mecklenburg. Ab 1500 wurden die Regierungsjahre mit Wikidata und den Infokästen der englischen Wikipedia verglichen. Offen sind dort noch Hannover vor 1679, Mecklenburg vor 1700 und einzelne Fürsten der Walachei, der Moldau und Siebenbürgens. Zwischen 1821 und 1859 fehlen in der Walachei und der Moldau die Jahre unter russischer oder osmanischer Verwaltung. Bei Republiken steht das Staatsoberhaupt, nicht der Regierungschef. Eltern und Ehen ab etwa 830 wurden automatisch mit Wikidata verglichen, der Datenbank hinter Wikipedia, und die Abweichungen einzeln nachgelesen. Wikidata wird von Freiwilligen gepflegt und kann selbst Fehler enthalten. Personen mit Wikidata-Link sind dort eindeutig gefunden, die übrigen sind meist ungeprüft. „Nicht verwandt“ heißt hier: im Datensatz ist keine Verbindung bekannt.</p>
+  <p>Verbindungen im gewählten Jahr zählen nur Ehen, die bis dahin geschlossen waren. Viele Hochzeitsjahre sind ungefähr, bei manchen Ehen fehlt das Jahr. Gestrichelte Linien stehen für weitläufige Schwägerschaft.</p>
+  <p>Noch nicht enthalten sind unter anderem die Awaren, Chasaren, Salerno, Capua, die Gascogne, Lothringen vor 1508, Württemberg vor 1797, Hessen und Baden vor dem 18. Jahrhundert, die Schweiz, die übrigen deutschen Kleinstaaten, Anjou, Dublin, Wolgabulgarien, das arabische Sizilien, die übrigen Taifa-Reiche, die Kreuzfahrerstaaten, Savoyen vor 1553, die Kurpfalz vor 1559, Genua, Ferrara, Mantua, Albanien, das Krim-Khanat, der Deutsche Orden, die Goldene Horde, Epirus sowie kleinere walisische und russische Fürstentümer. Von den Gegenpäpsten und Gegenkönigen fehlen viele.</p>
+  <p>Die Grenzen stammen aus 22 Karten für einzelne Stichjahre von 800 bis 1920, aus dem Projekt <a href="https://github.com/aourednik/historical-basemaps">historical-basemaps</a> von André Ourednik und Mitwirkenden (Lizenz GPL-3.0), hier vereinfacht. Oben links auf der Karte steht, welches Stichjahr gerade zu sehen ist. Gewechselt wird bei passenden Ereignissen, etwa 843 beim Vertrag von Verdun, dazwischen bleiben die Grenzen stehen. Das Projekt nennt die Karten selbst noch unfertig, und viele Grenzen waren im Mittelalter nie genau festgelegt. Nicht jedes Reich im Zeitstrahl hat ein eigenes Gebiet auf der Karte. Es fehlen die Grenzen der Napoleonzeit (1806–1814) und das geeinte Italien vor 1867. Belgien und Griechenland sind von 1831 bis 1866 mit den Grenzen von 1871 eingezeichnet.</p>
+  <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+</footer>
+<script src="daten.js"></script>
+<script src="daten-bis-1000.js"></script>
+<script src="daten-bis-1200.js"></script>
+<script src="daten-bis-1400.js"></script>
+<script src="daten-bis-1500.js"></script>
+<script src="daten-bis-1600.js"></script>
+<script src="daten-bis-1700.js"></script>
+<script src="daten-bis-1800.js"></script>
+<script src="daten-bis-1920.js"></script>
+<script src="quellen.js"></script>
+<script src="grenzen.js"></script>
+<script src="verwandtschaft.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
