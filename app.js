@@ -233,14 +233,32 @@ function folge(sofort) {
   const s = document.querySelector(".scroll"), rand = innerWidth <= 600 ? 118 : 172, x = rand + ($("gantt").offsetWidth - rand) * pro(z.y) / 100;
   if (sofort || x < s.scrollLeft + rand + 30 || x > s.scrollLeft + s.clientWidth - 30) s.scrollLeft = x - rand - (s.clientWidth - rand) / 2;
 }
-function halt() { clearInterval(uhr); uhr = null; $("play").textContent = "Abspielen"; }
+// Tempo beim Abspielen in Jahren pro Sekunde. Über 5 werden Jahre übersprungen.
+const TEMPI = [.5, 1, 1.5, 3, 5, 10, 25];
+const tempo = () => TEMPI[+$("tempo").value];
+function tempoText() {
+  const t = tempo().toLocaleString("de") + (tempo() === 1 ? " Jahr" : " Jahre");
+  $("tempotext").textContent = t + "/Sek."; $("tempo").setAttribute("aria-valuetext", t + " pro Sekunde");
+}
+// Rechnet mit der wirklich vergangenen Zeit: Braucht das Zeichnen länger, werden mehr Jahre übersprungen und das Tempo stimmt trotzdem.
+function takt(seit = performance.now()) {
+  uhr = setTimeout(() => {
+    const t = performance.now(), schritt = Math.min(50, Math.max(1, Math.floor((t - seit) * tempo() / 1000 + .05)));
+    setzeJahr(Math.min(BIS, z.y + schritt));
+    z.y >= BIS ? halt() : takt(Math.max(seit + schritt * 1000 / tempo(), t - 1000));
+  }, Math.max(40, seit + Math.max(200, 1000 / tempo()) - performance.now()));
+}
+function halt() { clearTimeout(uhr); uhr = null; $("play").textContent = "Abspielen"; }
 
 $("play").onclick = () => {
   if (uhr) return halt();
   if (z.y >= BIS) setzeJahr(VON);
   $("play").textContent = "Anhalten";
-  uhr = setInterval(() => { if (z.y >= BIS) return halt(); setzeJahr(z.y + 1); }, ruhig.matches ? 1600 : 700);
+  takt();
 };
+if (ruhig.matches) $("tempo").value = 0;
+tempoText();
+$("tempo").oninput = () => { tempoText(); if (uhr) { clearTimeout(uhr); takt(); } };
 $("minus").onclick = () => { halt(); setzeJahr(z.y - 1); };
 $("plus").onclick = () => { halt(); setzeJahr(z.y + 1); };
 let bild = 0;
